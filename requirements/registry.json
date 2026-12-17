@@ -1,0 +1,24 @@
+{
+  "project": "personal-portfolio",
+  "modules": [
+    {
+      "code": "P01",
+      "name": "Portfolio Showcase",
+      "sourceDir": "src/modules/portfolio",
+      "status": "scaffolded",
+      "requirements": [
+        "P01-01: Display Intro, Journey timeline, Tech Stack, and Featured Projects on Home"
+      ]
+    },
+    {
+      "code": "P02",
+      "name": "Contact & Messaging",
+      "sourceDir": "src/modules/contact",
+      "status": "scaffolded",
+      "requirements": [
+        "P02-01: Validate contact form client-side and server-side (name 2-100, email <=254, message 10-5000)",
+        "P02-02: Persist contact_messages with status Unread/Read/Archived and rate-limit POST /api/contact"
+      ]
+    }
+  ]
+}

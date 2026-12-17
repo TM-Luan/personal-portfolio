@@ -1,0 +1,28 @@
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent-bright);
+  min-height: 1.5rem;
+}
+
+.prompt {
+  color: var(--text-muted);
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.55rem;
+  height: 1.05rem;
+  background: var(--accent-bright);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}

@@ -19,6 +19,16 @@
         "P02-01: Validate contact form client-side and server-side (name 2-100, email <=254, message 10-5000)",
         "P02-02: Persist contact_messages with status Unread/Read/Archived and rate-limit POST /api/contact"
       ]
+    },
+    {
+      "code": "P04",
+      "name": "Admin & Platform",
+      "sourceDir": "src/modules/admin",
+      "status": "implemented",
+      "requirements": [
+        "P04-01: Authenticate single-admin console via signed HttpOnly session cookie with rate-limited login",
+        "P04-02: List, filter, update status (Unread/Read/Archived), and delete contact_messages from /admin"
+      ]
     }
   ]
 }

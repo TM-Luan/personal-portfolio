@@ -1,15 +1,14 @@
 {
   "0": "package.json",
-  "1": "contact-http.server.ts",
-  "2": "HomeView.tsx",
-  "3": "compilerOptions",
-  "4": "Personal Portfolio",
-  "5": "ContactForm.tsx",
-  "6": "scripts",
-  "7": ".prettierrc.json",
-  "8": "migrate_db.py",
-  "9": "layout.tsx",
-  "10": "Personal Portfolio — Master Spec",
-  "11": "support/README.md",
-  "12": "integration/README.md"
+  "2": "readApiError",
+  "3": "portfolio/service.server.ts",
+  "4": "portfolio/validation.ts",
+  "5": "hasDatabaseConfig",
+  "10": "portfolio-http.server.ts",
+  "22": "contact-http.server.ts",
+  "23": "dependencies",
+  "24": "vitest",
+  "25": "eslint",
+  "26": "@playwright/test",
+  "27": "@neon/config"
 }

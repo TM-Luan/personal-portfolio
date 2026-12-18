@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AdminShell } from "@/modules/admin/shell/AdminShell";
 import type {
   ContactMessageCounts,
   ContactMessageRecord,
@@ -45,7 +45,6 @@ export function AdminDashboard({
   const [counts, setCounts] = useState<ContactMessageCounts>(initialCounts);
   const [activeTab, setActiveTab] = useState<FilterTab>("All");
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [loggingOut, setLoggingOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   async function refreshMessages(tab: FilterTab) {
@@ -133,43 +132,12 @@ export function AdminDashboard({
     }
   }
 
-  async function handleLogout() {
-    setLoggingOut(true);
-    try {
-      await fetch("/api/admin/logout", { method: "POST" });
-      router.push("/admin/login");
-      router.refresh();
-    } finally {
-      setLoggingOut(false);
-    }
-  }
-
   function getTabCount(tab: FilterTab): number {
     return tab === "All" ? counts.all : counts[tab];
   }
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.brandGroup}>
-          <span className={styles.prompt}>~/admin/inbox — signed in as {username}</span>
-          <h1 className={styles.title}>Contact Messages</h1>
-        </div>
-        <div className={styles.headerActions}>
-          <Link href="/" className={styles.homeLink}>
-            View Portfolio
-          </Link>
-          <button
-            type="button"
-            className={styles.logoutButton}
-            onClick={handleLogout}
-            disabled={loggingOut}
-          >
-            {loggingOut ? "Signing out..." : "Logout"}
-          </button>
-        </div>
-      </header>
-
+    <AdminShell username={username} promptPath="~/admin/inbox" title="Contact Messages">
       <nav className={styles.tabs} aria-label="Message status filter">
         {FILTER_TABS.map((tab) => (
           <button
@@ -270,6 +238,6 @@ export function AdminDashboard({
           })}
         </section>
       )}
-    </main>
+    </AdminShell>
   );
 }

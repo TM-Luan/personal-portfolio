@@ -5,9 +5,10 @@
       "code": "P01",
       "name": "Portfolio Showcase",
       "sourceDir": "src/modules/portfolio",
-      "status": "scaffolded",
+      "status": "implemented",
       "requirements": [
-        "P01-01: Display Intro, Journey timeline, Tech Stack, and Featured Projects on Home"
+        "P01-01: Display Intro, Journey timeline, Tech Stack, and Featured Projects on Home",
+        "P01-02: Load Projects, Journey, and Tech Stack dynamically from PostgreSQL with static fallback"
       ]
     },
     {
@@ -27,7 +28,8 @@
       "status": "implemented",
       "requirements": [
         "P04-01: Authenticate single-admin console via signed HttpOnly session cookie with rate-limited login",
-        "P04-02: List, filter, update status (Unread/Read/Archived), and delete contact_messages from /admin"
+        "P04-02: List, filter, update status (Unread/Read/Archived), and delete contact_messages from /admin",
+        "P04-03: Manage Portfolio Projects, Journey, and Tech Stack (CRUD + reorder) from /admin/projects, /admin/journey, and /admin/tech-stack"
       ]
     }
   ]

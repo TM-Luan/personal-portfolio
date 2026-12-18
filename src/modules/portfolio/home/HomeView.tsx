@@ -5,6 +5,9 @@ import {
   PORTFOLIO_PROJECTS,
   SOCIAL_LINKS,
   TECH_GROUPS,
+  type JourneyItem,
+  type ProjectItem,
+  type TechGroup,
 } from "@/modules/portfolio/data";
 import { ProjectsBrowser } from "./ProjectsBrowser";
 import { TerminalNavbar } from "./TerminalNavbar";
@@ -17,7 +20,17 @@ const HERO_TYPING_PHRASES = [
   "REST API & Database Builder",
 ];
 
-export function HomeView() {
+export interface HomeViewProps {
+  journey?: JourneyItem[];
+  techGroups?: TechGroup[];
+  projects?: ProjectItem[];
+}
+
+export function HomeView({
+  journey = JOURNEY_ITEMS,
+  techGroups = TECH_GROUPS,
+  projects = PORTFOLIO_PROJECTS,
+}: HomeViewProps) {
   return (
     <div className={styles.page}>
       <TerminalNavbar />
@@ -100,7 +113,7 @@ export function HomeView() {
           </header>
 
           <ol className={styles.timeline}>
-            {JOURNEY_ITEMS.map((item) => (
+            {journey.map((item) => (
               <li className={styles.timelineItem} key={`${item.period}-${item.title}`}>
                 <span className={styles.timelineNode} aria-hidden="true" />
                 <article className={styles.timelineCard}>
@@ -124,7 +137,7 @@ export function HomeView() {
           </header>
 
           <div className={styles.grid}>
-            {TECH_GROUPS.map((group) => (
+            {techGroups.map((group) => (
               <article className={styles.card} key={group.category}>
                 <div className={styles.cardHeader}>
                   <span className={styles.promptPrefix}>#</span>
@@ -150,7 +163,7 @@ export function HomeView() {
             <h2>Projects</h2>
           </header>
 
-          <ProjectsBrowser projects={PORTFOLIO_PROJECTS} />
+          <ProjectsBrowser projects={projects} />
         </section>
 
         <section className={styles.section} id="contact">

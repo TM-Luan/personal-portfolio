@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { readApiError } from "@/modules/admin/shared/admin-api";
 import styles from "@/modules/admin/shared/AdminCrud.module.css";
+import { AdminDrawer } from "@/modules/admin/shared/AdminDrawer";
 import { AdminShell } from "@/modules/admin/shell/AdminShell";
 import type { ProjectRecord } from "@/modules/portfolio/service.server";
 
@@ -53,6 +54,7 @@ function toFormState(item: ProjectRecord): ProjectFormState {
 export function AdminProjectsManager({ username, initialItems }: AdminProjectsManagerProps) {
   const router = useRouter();
   const [items, setItems] = useState<ProjectRecord[]>(initialItems);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProjectFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -74,7 +76,24 @@ export function AdminProjectsManager({ username, initialItems }: AdminProjectsMa
     setItems(data.items);
   }
 
-  function resetForm() {
+  function openCreateDrawer() {
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+    setErrorMessage("");
+    setSuccessMessage("");
+    setDrawerOpen(true);
+  }
+
+  function openEditDrawer(item: ProjectRecord) {
+    setEditingId(item.id);
+    setForm(toFormState(item));
+    setErrorMessage("");
+    setSuccessMessage("");
+    setDrawerOpen(true);
+  }
+
+  function closeDrawer() {
+    setDrawerOpen(false);
     setEditingId(null);
     setForm(EMPTY_FORM);
   }
@@ -118,7 +137,7 @@ export function AdminProjectsManager({ username, initialItems }: AdminProjectsMa
       }
 
       setSuccessMessage(editingId ? "Project updated." : "Project created.");
-      resetForm();
+      closeDrawer();
       await reloadItems();
     } catch {
       setErrorMessage("Network error while saving project.");
@@ -147,7 +166,7 @@ export function AdminProjectsManager({ username, initialItems }: AdminProjectsMa
         return;
       }
       if (editingId === id) {
-        resetForm();
+        closeDrawer();
       }
       setSuccessMessage("Project deleted.");
       await reloadItems();
@@ -185,150 +204,35 @@ export function AdminProjectsManager({ username, initialItems }: AdminProjectsMa
   }
 
   return (
-    <AdminShell username={username} promptPath="~/admin/projects" title="Projects Manager">
+    <AdminShell
+      username={username}
+      promptPath="~/admin/projects"
+      title="Projects Manager"
+      headerAction={
+        <button type="button" className={styles.primaryButton} onClick={openCreateDrawer}>
+          + Add Project
+        </button>
+      }
+    >
       <div className={styles.layout}>
-        <section className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <h2 className={styles.panelTitle}>{editingId ? "Edit Project" : "Add New Project"}</h2>
-            {editingId ? (
-              <button type="button" className={styles.secondaryButton} onClick={resetForm}>
-                Cancel Edit
-              </button>
-            ) : null}
-          </div>
-
-          {errorMessage ? (
-            <p className={styles.bannerError} role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
-          {successMessage ? (
-            <p className={styles.bannerSuccess} role="status">
-              {successMessage}
-            </p>
-          ) : null}
-
-          <form className={styles.formGrid} onSubmit={handleSubmit}>
-            <label className={styles.field}>
-              <span className={styles.label}>Slug *</span>
-              <input
-                className={styles.input}
-                value={form.slug}
-                onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                placeholder="personal-portfolio"
-                required
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.label}>Title *</span>
-              <input
-                className={styles.input}
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="Personal Portfolio"
-                required
-              />
-            </label>
-
-            <label className={`${styles.field} ${styles.fullSpan}`}>
-              <span className={styles.label}>Description *</span>
-              <textarea
-                className={styles.textarea}
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                required
-              />
-            </label>
-
-            <label className={`${styles.field} ${styles.fullSpan}`}>
-              <span className={styles.label}>Technologies (comma-separated) *</span>
-              <input
-                className={styles.input}
-                value={form.technologiesText}
-                onChange={(e) => setForm({ ...form, technologiesText: e.target.value })}
-                placeholder="Next.js, TypeScript, PostgreSQL"
-                required
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.label}>GitHub URL</span>
-              <input
-                className={styles.input}
-                value={form.githubUrl}
-                onChange={(e) => setForm({ ...form, githubUrl: e.target.value })}
-                placeholder="https://github.com/..."
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.label}>Demo URL</span>
-              <input
-                className={styles.input}
-                value={form.demoUrl}
-                onChange={(e) => setForm({ ...form, demoUrl: e.target.value })}
-                placeholder="https://..."
-              />
-            </label>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="project-image-url">
-                Image URL / Path
-              </label>
-              <input
-                id="project-image-url"
-                className={styles.input}
-                value={form.imageUrl}
-                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                placeholder="/images/project.png or https://..."
-              />
-              {form.imageUrl.trim() ? (
-                <div className={styles.previewBox}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className={styles.previewImage} src={form.imageUrl.trim()} alt="Preview" />
-                  <span className={styles.previewCaption}>{form.imageUrl.trim()}</span>
-                </div>
-              ) : null}
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="project-sort-order">
-                Sort Order
-              </label>
-              <input
-                id="project-sort-order"
-                type="number"
-                min={0}
-                className={styles.input}
-                value={form.sortOrder}
-                onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
-              />
-              <label className={styles.checkboxRow}>
-                <input
-                  type="checkbox"
-                  checked={form.isFeatured}
-                  onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-                />
-                <span>Featured project</span>
-              </label>
-            </div>
-
-            <div className={`${styles.formActions} ${styles.fullSpan}`}>
-              <button type="submit" className={styles.primaryButton} disabled={saving}>
-                {saving ? "Saving..." : editingId ? "Update Project" : "Create Project"}
-              </button>
-            </div>
-          </form>
-        </section>
+        {!drawerOpen && errorMessage ? (
+          <p className={styles.bannerError} role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
+        {successMessage ? (
+          <p className={styles.bannerSuccess} role="status">
+            {successMessage}
+          </p>
+        ) : null}
 
         <section className={styles.panel}>
           <div className={styles.panelHeader}>
-            <h2 className={styles.panelTitle}>Projects ({items.length})</h2>
+            <h2 className={styles.panelTitle}>All Projects ({items.length})</h2>
           </div>
 
           {items.length === 0 ? (
-            <div className={styles.emptyState}>No projects yet.</div>
+            <div className={styles.emptyState}>No projects yet. Click &quot;+ Add Project&quot; to create one.</div>
           ) : (
             <div className={styles.list}>
               {items.map((item, idx) => {
@@ -376,12 +280,7 @@ export function AdminProjectsManager({ username, initialItems }: AdminProjectsMa
                       <button
                         type="button"
                         className={styles.actionButton}
-                        onClick={() => {
-                          setEditingId(item.id);
-                          setForm(toFormState(item));
-                          setErrorMessage("");
-                          setSuccessMessage("");
-                        }}
+                        onClick={() => openEditDrawer(item)}
                         disabled={isBusy}
                       >
                         Edit
@@ -402,6 +301,132 @@ export function AdminProjectsManager({ username, initialItems }: AdminProjectsMa
           )}
         </section>
       </div>
+
+      <AdminDrawer
+        open={drawerOpen}
+        title={editingId ? "Edit Project" : "Add New Project"}
+        onClose={closeDrawer}
+      >
+        {errorMessage ? (
+          <p className={styles.bannerError} role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
+
+        <form className={styles.formGrid} onSubmit={handleSubmit}>
+          <label className={styles.field}>
+            <span className={styles.label}>Slug *</span>
+            <input
+              className={styles.input}
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+              placeholder="personal-portfolio"
+              required
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span className={styles.label}>Title *</span>
+            <input
+              className={styles.input}
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="Personal Portfolio"
+              required
+            />
+          </label>
+
+          <label className={`${styles.field} ${styles.fullSpan}`}>
+            <span className={styles.label}>Description *</span>
+            <textarea
+              className={styles.textarea}
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              required
+            />
+          </label>
+
+          <label className={`${styles.field} ${styles.fullSpan}`}>
+            <span className={styles.label}>Technologies (comma-separated) *</span>
+            <input
+              className={styles.input}
+              value={form.technologiesText}
+              onChange={(e) => setForm({ ...form, technologiesText: e.target.value })}
+              placeholder="Next.js, TypeScript, PostgreSQL"
+              required
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span className={styles.label}>GitHub URL</span>
+            <input
+              className={styles.input}
+              value={form.githubUrl}
+              onChange={(e) => setForm({ ...form, githubUrl: e.target.value })}
+              placeholder="https://github.com/..."
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span className={styles.label}>Demo URL</span>
+            <input
+              className={styles.input}
+              value={form.demoUrl}
+              onChange={(e) => setForm({ ...form, demoUrl: e.target.value })}
+              placeholder="https://..."
+            />
+          </label>
+
+          <div className={`${styles.field} ${styles.fullSpan}`}>
+            <label className={styles.label} htmlFor="project-image-url">
+              Image URL / Path
+            </label>
+            <input
+              id="project-image-url"
+              className={styles.input}
+              value={form.imageUrl}
+              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+              placeholder="/images/project.png or https://..."
+            />
+            {form.imageUrl.trim() ? (
+              <div className={styles.previewBox}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={styles.previewImage} src={form.imageUrl.trim()} alt="Preview" />
+                <span className={styles.previewCaption}>{form.imageUrl.trim()}</span>
+              </div>
+            ) : null}
+          </div>
+
+          <label className={styles.field}>
+            <span className={styles.label}>Sort Order</span>
+            <input
+              type="number"
+              min={0}
+              className={styles.input}
+              value={form.sortOrder}
+              onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
+            />
+          </label>
+
+          <label className={styles.checkboxRow}>
+            <input
+              type="checkbox"
+              checked={form.isFeatured}
+              onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
+            />
+            <span>Featured project</span>
+          </label>
+
+          <div className={`${styles.formActions} ${styles.fullSpan}`}>
+            <button type="button" className={styles.secondaryButton} onClick={closeDrawer}>
+              Cancel
+            </button>
+            <button type="submit" className={styles.primaryButton} disabled={saving}>
+              {saving ? "Saving..." : editingId ? "Update Project" : "Create Project"}
+            </button>
+          </div>
+        </form>
+      </AdminDrawer>
     </AdminShell>
   );
 }

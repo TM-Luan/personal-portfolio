@@ -1,14 +1,11 @@
 {
   "0": "package.json",
   "2": "readApiError",
-  "3": "portfolio/service.server.ts",
+  "3": "HomeView.tsx",
   "4": "portfolio/validation.ts",
-  "5": "hasDatabaseConfig",
-  "10": "portfolio-http.server.ts",
-  "22": "contact-http.server.ts",
-  "23": "dependencies",
-  "24": "vitest",
-  "25": "eslint",
-  "26": "@playwright/test",
-  "27": "@neon/config"
+  "5": "portfolio/service.server.ts",
+  "8": "AdminDashboard.tsx",
+  "10": "next",
+  "22": "projects/[id]/route.ts",
+  "23": "tech-stack/[id]/route.ts"
 }

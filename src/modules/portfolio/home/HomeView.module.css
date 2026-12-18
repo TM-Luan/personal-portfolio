@@ -377,8 +377,12 @@
 }
 
 .techIcon {
-  width: 1rem;
-  height: 1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.22rem;
+  border-radius: 0.35rem;
+  background: #f0f6fc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   object-fit: contain;
 }
 

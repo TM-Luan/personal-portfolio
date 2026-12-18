@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { readApiError } from "@/modules/admin/shared/admin-api";
 import styles from "@/modules/admin/shared/AdminCrud.module.css";
+import { AdminDrawer } from "@/modules/admin/shared/AdminDrawer";
 import { AdminShell } from "@/modules/admin/shell/AdminShell";
 import type { JourneyRecord } from "@/modules/portfolio/service.server";
 
@@ -44,6 +45,7 @@ function toFormState(item: JourneyRecord): JourneyFormState {
 export function AdminJourneyManager({ username, initialItems }: AdminJourneyManagerProps) {
   const router = useRouter();
   const [items, setItems] = useState<JourneyRecord[]>(initialItems);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<JourneyFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -65,7 +67,24 @@ export function AdminJourneyManager({ username, initialItems }: AdminJourneyMana
     setItems(data.items);
   }
 
-  function resetForm() {
+  function openCreateDrawer() {
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+    setErrorMessage("");
+    setSuccessMessage("");
+    setDrawerOpen(true);
+  }
+
+  function openEditDrawer(item: JourneyRecord) {
+    setEditingId(item.id);
+    setForm(toFormState(item));
+    setErrorMessage("");
+    setSuccessMessage("");
+    setDrawerOpen(true);
+  }
+
+  function closeDrawer() {
+    setDrawerOpen(false);
     setEditingId(null);
     setForm(EMPTY_FORM);
   }
@@ -103,7 +122,7 @@ export function AdminJourneyManager({ username, initialItems }: AdminJourneyMana
       }
 
       setSuccessMessage(editingId ? "Journey item updated." : "Journey item created.");
-      resetForm();
+      closeDrawer();
       await reloadItems();
     } catch {
       setErrorMessage("Network error while saving journey item.");
@@ -132,7 +151,7 @@ export function AdminJourneyManager({ username, initialItems }: AdminJourneyMana
         return;
       }
       if (editingId === id) {
-        resetForm();
+        closeDrawer();
       }
       setSuccessMessage("Journey item deleted.");
       await reloadItems();
@@ -170,101 +189,27 @@ export function AdminJourneyManager({ username, initialItems }: AdminJourneyMana
   }
 
   return (
-    <AdminShell username={username} promptPath="~/admin/journey" title="Journey Manager">
+    <AdminShell
+      username={username}
+      promptPath="~/admin/journey"
+      title="Journey Manager"
+      headerAction={
+        <button type="button" className={styles.primaryButton} onClick={openCreateDrawer}>
+          + Add Journey Item
+        </button>
+      }
+    >
       <div className={styles.layout}>
-        <section className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <h2 className={styles.panelTitle}>
-              {editingId ? "Edit Journey Item" : "Add Journey Item"}
-            </h2>
-            {editingId ? (
-              <button type="button" className={styles.secondaryButton} onClick={resetForm}>
-                Cancel Edit
-              </button>
-            ) : null}
-          </div>
-
-          {errorMessage ? (
-            <p className={styles.bannerError} role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
-          {successMessage ? (
-            <p className={styles.bannerSuccess} role="status">
-              {successMessage}
-            </p>
-          ) : null}
-
-          <form className={styles.formGrid} onSubmit={handleSubmit}>
-            <label className={styles.field}>
-              <span className={styles.label}>Period *</span>
-              <input
-                className={styles.input}
-                value={form.period}
-                onChange={(e) => setForm({ ...form, period: e.target.value })}
-                placeholder="2022 — 2026"
-                required
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.label}>Type *</span>
-              <input
-                className={styles.input}
-                value={form.type}
-                onChange={(e) => setForm({ ...form, type: e.target.value })}
-                placeholder="Education / Personal Project / Experience"
-                required
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.label}>Title *</span>
-              <input
-                className={styles.input}
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                required
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.label}>Subtitle</span>
-              <input
-                className={styles.input}
-                value={form.subtitle}
-                onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-              />
-            </label>
-
-            <label className={`${styles.field} ${styles.fullSpan}`}>
-              <span className={styles.label}>Description *</span>
-              <textarea
-                className={styles.textarea}
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                required
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.label}>Sort Order</span>
-              <input
-                type="number"
-                min={0}
-                className={styles.input}
-                value={form.sortOrder}
-                onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
-              />
-            </label>
-
-            <div className={`${styles.formActions} ${styles.fullSpan}`}>
-              <button type="submit" className={styles.primaryButton} disabled={saving}>
-                {saving ? "Saving..." : editingId ? "Update Item" : "Create Item"}
-              </button>
-            </div>
-          </form>
-        </section>
+        {!drawerOpen && errorMessage ? (
+          <p className={styles.bannerError} role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
+        {successMessage ? (
+          <p className={styles.bannerSuccess} role="status">
+            {successMessage}
+          </p>
+        ) : null}
 
         <section className={styles.panel}>
           <div className={styles.panelHeader}>
@@ -272,7 +217,9 @@ export function AdminJourneyManager({ username, initialItems }: AdminJourneyMana
           </div>
 
           {items.length === 0 ? (
-            <div className={styles.emptyState}>No journey items yet.</div>
+            <div className={styles.emptyState}>
+              No journey items yet. Click &quot;+ Add Journey Item&quot; to create one.
+            </div>
           ) : (
             <div className={styles.list}>
               {items.map((item, idx) => {
@@ -313,12 +260,7 @@ export function AdminJourneyManager({ username, initialItems }: AdminJourneyMana
                       <button
                         type="button"
                         className={styles.actionButton}
-                        onClick={() => {
-                          setEditingId(item.id);
-                          setForm(toFormState(item));
-                          setErrorMessage("");
-                          setSuccessMessage("");
-                        }}
+                        onClick={() => openEditDrawer(item)}
                         disabled={isBusy}
                       >
                         Edit
@@ -339,6 +281,91 @@ export function AdminJourneyManager({ username, initialItems }: AdminJourneyMana
           )}
         </section>
       </div>
+
+      <AdminDrawer
+        open={drawerOpen}
+        title={editingId ? "Edit Journey Item" : "Add Journey Item"}
+        onClose={closeDrawer}
+      >
+        {errorMessage ? (
+          <p className={styles.bannerError} role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
+
+        <form className={styles.formGrid} onSubmit={handleSubmit}>
+          <label className={styles.field}>
+            <span className={styles.label}>Period *</span>
+            <input
+              className={styles.input}
+              value={form.period}
+              onChange={(e) => setForm({ ...form, period: e.target.value })}
+              placeholder="2022 — 2026"
+              required
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span className={styles.label}>Type *</span>
+            <input
+              className={styles.input}
+              value={form.type}
+              onChange={(e) => setForm({ ...form, type: e.target.value })}
+              placeholder="Education / Personal Project / Experience"
+              required
+            />
+          </label>
+
+          <label className={`${styles.field} ${styles.fullSpan}`}>
+            <span className={styles.label}>Title *</span>
+            <input
+              className={styles.input}
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              required
+            />
+          </label>
+
+          <label className={`${styles.field} ${styles.fullSpan}`}>
+            <span className={styles.label}>Subtitle</span>
+            <input
+              className={styles.input}
+              value={form.subtitle}
+              onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+            />
+          </label>
+
+          <label className={`${styles.field} ${styles.fullSpan}`}>
+            <span className={styles.label}>Description *</span>
+            <textarea
+              className={styles.textarea}
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              required
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span className={styles.label}>Sort Order</span>
+            <input
+              type="number"
+              min={0}
+              className={styles.input}
+              value={form.sortOrder}
+              onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
+            />
+          </label>
+
+          <div className={`${styles.formActions} ${styles.fullSpan}`}>
+            <button type="button" className={styles.secondaryButton} onClick={closeDrawer}>
+              Cancel
+            </button>
+            <button type="submit" className={styles.primaryButton} disabled={saving}>
+              {saving ? "Saving..." : editingId ? "Update Item" : "Create Item"}
+            </button>
+          </div>
+        </form>
+      </AdminDrawer>
     </AdminShell>
   );
 }
